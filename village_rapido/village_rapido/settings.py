@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 from django.contrib.messages import constants as message_constants
 
@@ -56,8 +57,30 @@ TEMPLATES = [
     },
 ]
 
-# --- Database: SQLite by default, MySQL-compatible (set DB_ENGINE=mysql) -------------
-if os.environ.get("DB_ENGINE") == "mysql":
+# --- Database: PostgreSQL via DATABASE_URL, with SQLite/MySQL fallbacks ---------------
+database_url = os.environ.get("DATABASE_URL")
+if database_url:
+    parsed_database_url = urlparse(database_url)
+    if parsed_database_url.scheme not in ("postgres", "postgresql"):
+        raise ValueError("DATABASE_URL must use the postgres or postgresql scheme")
+
+    database_options = {}
+    sslmode = parse_qs(parsed_database_url.query).get("sslmode")
+    if sslmode:
+        database_options["sslmode"] = sslmode[-1]
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed_database_url.path.lstrip("/")),
+            "USER": unquote(parsed_database_url.username or ""),
+            "PASSWORD": unquote(parsed_database_url.password or ""),
+            "HOST": parsed_database_url.hostname or "",
+            "PORT": str(parsed_database_url.port or ""),
+            "OPTIONS": database_options,
+        }
+    }
+elif os.environ.get("DB_ENGINE") == "mysql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
