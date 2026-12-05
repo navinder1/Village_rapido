@@ -13,6 +13,8 @@ TESTING = "test" in sys.argv
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-village-rapido-change-me-in-production")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+if "village-rapido.onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("village-rapido.onrender.com")
 CSRF_TRUSTED_ORIGINS = ["https://village-rapido.onrender.com"]
 
 INSTALLED_APPS = [
