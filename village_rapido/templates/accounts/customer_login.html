@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Customer login{% endblock %}
+{% block content %}{% url 'accounts:customer_register' as register_url %}
+{% include "accounts/_login_form.html" with title="Customer login" subtitle="Log in to find drivers near you." register_url=register_url %}{% endblock %}

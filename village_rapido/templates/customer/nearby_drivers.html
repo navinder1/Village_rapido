@@ -1,0 +1,9 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Nearby drivers{% endblock %}
+{% block theme %}customer{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_customer.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Nearby drivers</h1>
+{% include "customer/_location_panel.html" with form_action=request.path %}
+{% include "customer/_results.html" %}
+{% endblock %}

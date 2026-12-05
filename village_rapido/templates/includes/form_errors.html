@@ -1,0 +1,6 @@
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+{% endif %}
+{% if form.errors and not form.non_field_errors %}
+<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-triangle-fill"></i> Please fix the highlighted fields below.</div>
+{% endif %}

@@ -1,0 +1,35 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Documents{% endblock %}
+{% block theme %}driver{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_driver.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Licence &amp; documents</h1>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-soft p-4">
+    <h6>Current files</h6>
+    <p class="mb-1">Status: {% include "includes/verification_badge.html" with status=doc.verification_status %}</p>
+    <p class="small text-muted">Licence no. {{ doc.driving_licence_number }}</p>
+    <ul class="list-unstyled mb-0">
+      <li>{% if doc.driving_licence_image %}<a target="_blank" href="{% url 'drivers:document_file' doc.pk 'licence' %}"><i class="bi bi-file-earmark-text"></i> Driving licence</a>{% else %}Driving licence: —{% endif %}</li>
+      <li>{% if doc.rc_document %}<a target="_blank" href="{% url 'drivers:document_file' doc.pk 'rc' %}"><i class="bi bi-file-earmark-text"></i> Vehicle RC</a>{% else %}RC: —{% endif %}</li>
+      <li>{% if doc.insurance_document %}<a target="_blank" href="{% url 'drivers:document_file' doc.pk 'insurance' %}"><i class="bi bi-file-earmark-text"></i> Insurance</a>{% else %}Insurance: not uploaded{% endif %}</li>
+    </ul>
+    <p class="small text-muted mt-2 mb-0">Documents are private: only you and the admin can open them.</p>
+  </div></div>
+  <div class="col-lg-8"><div class="card-soft p-4">
+    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> Uploading or changing a document sets your status to <strong>Pending</strong> and takes you <strong>offline</strong> until the admin approves again.</div>
+    {% include "includes/form_errors.html" %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        {% include "includes/form_field.html" with field=form.driving_licence_number cols="col-12" %}
+        {% include "includes/form_field.html" with field=form.driving_licence_image cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.rc_document cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.insurance_document cols="col-md-6" %}
+      </div>
+      <p class="small text-muted">Leave a file empty to keep the current one. PDF/JPG/PNG, max 5 MB each.</p>
+      <button class="btn btn-brand" type="submit">Save documents</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

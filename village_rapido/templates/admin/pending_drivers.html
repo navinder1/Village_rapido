@@ -1,0 +1,12 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Pending drivers{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_admin.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Pending verification</h1>
+<form method="get" class="row g-2 mb-3" data-no-loader>
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name, mobile or village"></div>
+  <div class="col-md-3"><button class="btn btn-brand" type="submit"><i class="bi bi-search"></i> Search</button></div>
+</form>
+{% include "admin/_driver_table.html" %}
+{% endblock %}

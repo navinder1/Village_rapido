@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Local rides, one call away{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1>Find a verified bike driver within <span class="text-brand">5 km</span> of your village.</h1>
+        <p class="lead text-muted mt-3">Village Rapido lists approved, online drivers near you. Call or message them on WhatsApp directly.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if user.is_authenticated %}
+            <a class="btn btn-brand btn-lg" href="{{ dashboard_url }}">Open my dashboard</a>
+          {% else %}
+            <a class="btn btn-brand btn-lg" href="{% url 'accounts:customer_register' %}">Find a driver</a>
+            <a class="btn btn-outline-brand btn-lg" href="{% url 'accounts:driver_register' %}">Register as a driver</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-soft p-4">
+          <h5 class="mb-3">How it works</h5>
+          <ol class="steps ps-3 mb-0">
+            <li>Drivers register and upload licence and vehicle documents.</li>
+            <li>The admin checks and approves each driver.</li>
+            <li>Approved drivers switch <strong>Online</strong> when they are free.</li>
+            <li>You share your location and see drivers within 5 km, nearest first.</li>
+            <li>Tap <strong>Call</strong> or <strong>WhatsApp</strong> to agree on the ride.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="container mt-5">
+  <div class="row g-4">
+    <div class="col-md-4"><div class="role-card">
+      <div class="icon icon-green"><i class="bi bi-person-heart"></i></div>
+      <h5>Customers</h5><p class="text-muted">See nearby online drivers with vehicle details and verification status.</p>
+      <a href="{% url 'accounts:customer_login' %}" class="fw-bold">Customer login</a> · <a href="{% url 'accounts:customer_register' %}" class="fw-bold">Sign up</a>
+    </div></div>
+    <div class="col-md-4"><div class="role-card">
+      <div class="icon icon-orange"><i class="bi bi-bicycle"></i></div>
+      <h5>Drivers</h5><p class="text-muted">Go online when you are free, keep your profile and documents up to date.</p>
+      <a href="{% url 'accounts:driver_login' %}" class="fw-bold">Driver login</a> · <a href="{% url 'accounts:driver_register' %}" class="fw-bold">Register</a>
+    </div></div>
+    <div class="col-md-4"><div class="role-card">
+      <div class="icon icon-dark"><i class="bi bi-shield-check"></i></div>
+      <h5>Admin</h5><p class="text-muted">Verify documents, approve drivers and manage accounts.</p>
+      <a href="{% url 'accounts:admin_login' %}" class="fw-bold">Admin login</a>
+    </div></div>
+  </div>
+</section>
+{% endblock %}

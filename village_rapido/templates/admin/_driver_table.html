@@ -1,0 +1,19 @@
+<div class="card-soft table-card">
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Driver</th><th>Mobile</th><th>Village</th><th>Vehicle</th><th>Verification</th><th>Availability</th><th>Account</th><th></th></tr></thead>
+    <tbody>
+    {% for d in page %}
+      <tr>
+        <td><div class="fw-bold">{{ d.full_name }}</div><div class="small text-muted">@{{ d.user.username }}</div></td>
+        <td>{{ d.user.phone }}</td><td>{{ d.village }}</td>
+        <td>{{ d.vehicle.get_vehicle_type_display }}<div class="small text-muted">{{ d.vehicle.registration_number }}</div></td>
+        <td>{% include "includes/verification_badge.html" with status=d.verification_status %}</td>
+        <td><span class="badge {% if d.is_online %}badge-online{% else %}badge-offline{% endif %}">{{ d.get_availability_status_display }}</span></td>
+        <td>{% if not d.user.is_active %}<span class="badge badge-status-rejected">Blocked</span>{% elif not d.is_enabled %}<span class="badge bg-secondary">Inactive</span>{% else %}<span class="badge badge-status-approved">Active</span>{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{% url 'adminpanel:driver_details' d.pk %}">View</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No drivers found.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "includes/pagination.html" %}
+</div>

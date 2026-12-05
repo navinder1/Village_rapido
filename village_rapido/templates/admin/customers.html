@@ -1,0 +1,28 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Customers{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_admin.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Customers</h1>
+<form method="get" class="row g-2 mb-3" data-no-loader>
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name, email, mobile or village"></div>
+  <div class="col-md-3"><select class="form-select" name="state">
+    <option value="">All</option><option value="active" {% if state == 'active' %}selected{% endif %}>Active</option><option value="blocked" {% if state == 'blocked' %}selected{% endif %}>Blocked</option>
+  </select></div>
+  <div class="col-md-4 d-flex gap-2"><button class="btn btn-brand" type="submit"><i class="bi bi-search"></i> Search</button><a class="btn btn-outline-secondary" href="{% url 'adminpanel:customers' %}">Reset</a></div>
+</form>
+<div class="card-soft table-card">
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Village</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for c in page %}
+      <tr><td>{{ c.customer_profile.full_name|default:c.first_name }}</td><td>@{{ c.username }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td>
+        <td>{{ c.customer_profile.village|default:"—" }}</td><td>{{ c.date_joined|date:"d M Y" }}</td>
+        <td>{% if c.is_active %}<span class="badge badge-status-approved">Active</span>{% else %}<span class="badge badge-status-rejected">Blocked</span>{% endif %}</td>
+        <td class="text-end"><form method="post" action="{% url 'adminpanel:customer_toggle_block' c.pk %}" data-no-loader>{% csrf_token %}
+          <input type="hidden" name="next_url" value="{{ request.get_full_path }}">
+          <button class="btn btn-sm {% if c.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if c.is_active %}Block{% else %}Unblock{% endif %}</button></form></td></tr>
+    {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No customers found.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

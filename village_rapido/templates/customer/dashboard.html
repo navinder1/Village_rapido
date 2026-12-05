@@ -1,0 +1,32 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Customer dashboard{% endblock %}
+{% block theme %}customer{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_customer.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Welcome, {{ profile.full_name }} 👋</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-5"><div class="card-soft p-3 h-100">
+    <div class="d-flex gap-3 align-items-center">
+      {% if profile.profile_image %}<img src="{{ profile.profile_image.url }}" class="driver-avatar" alt="Your photo">
+      {% else %}<div class="driver-avatar placeholder"><i class="bi bi-person-fill"></i></div>{% endif %}
+      <div>
+        <div class="fw-bold">{{ profile.full_name }}</div>
+        <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ profile.village|default:"—" }}</div>
+        <div class="small text-muted"><i class="bi bi-telephone"></i> {{ user.phone }}</div>
+        <div class="small text-muted"><i class="bi bi-envelope"></i> {{ user.email }}</div>
+        <a href="{% url 'customers:profile' %}" class="small fw-bold">Edit profile</a>
+      </div>
+    </div>
+  </div></div>
+  <div class="col-md-7"><div class="card-soft p-3 h-100">
+    <h6 class="fw-bold">Before you call a driver</h6>
+    <ul class="small text-muted mb-0">
+      <li>Only <strong>approved</strong> and <strong>online</strong> drivers appear in your search.</li>
+      <li>Distance is measured in a straight line from your location.</li>
+      <li>You and the driver agree on the ride directly by call or WhatsApp.</li>
+    </ul>
+  </div></div>
+</div>
+{% include "customer/_location_panel.html" with form_action=request.path auto_gps=auto_ok %}
+{% include "customer/_results.html" %}
+{% endblock %}

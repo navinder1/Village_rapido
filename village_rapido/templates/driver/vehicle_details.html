@@ -1,0 +1,29 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Vehicle details{% endblock %}
+{% block theme %}driver{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_driver.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Vehicle details</h1>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-soft p-3">
+    {% if vehicle.vehicle_photo %}<img class="detail-photo mb-3" src="{{ vehicle.vehicle_photo.url }}" alt="Your vehicle">{% endif %}
+    <div class="fw-bold">{{ vehicle.vehicle_company }} {{ vehicle.vehicle_model }}</div>
+    <div class="text-muted">{{ vehicle.get_vehicle_type_display }} · {{ vehicle.registration_number }}</div>
+  </div></div>
+  <div class="col-lg-8"><div class="card-soft p-4">
+    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> Changing any vehicle detail sets your status to <strong>Pending</strong> and takes you <strong>offline</strong> until the admin approves again.</div>
+    {% include "includes/form_errors.html" %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        {% include "includes/form_field.html" with field=form.vehicle_type cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.vehicle_company cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.vehicle_model cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.registration_number cols="col-md-6" %}
+        {% include "includes/form_field.html" with field=form.vehicle_photo cols="col-12" %}
+      </div>
+      <button class="btn btn-brand" type="submit">Save vehicle</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

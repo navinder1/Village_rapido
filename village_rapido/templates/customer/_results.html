@@ -1,0 +1,17 @@
+{% if searched %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">{{ drivers|length }} driver{{ drivers|length|pluralize }} within {{ radius }} km{% if place %} of {{ place }}{% endif %}</h5>
+    <span class="small text-muted">Nearest first</span>
+  </div>
+  {% if drivers %}
+    <div class="row g-3">
+      {% for d in drivers %}{% include "customer/_driver_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="card-soft p-4 text-center">
+      <i class="bi bi-emoji-neutral fs-1 text-muted"></i>
+      <h5 class="mt-2">No online drivers nearby right now</h5>
+      <p class="text-muted mb-0">Only approved drivers who are online within {{ radius }} km are shown. Try again in a few minutes.</p>
+    </div>
+  {% endif %}
+{% endif %}

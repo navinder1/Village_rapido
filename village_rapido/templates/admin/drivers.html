@@ -1,0 +1,16 @@
+{% extends "dashboard_base.html" %}
+{% block title %}All drivers{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_admin.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">All drivers</h1>
+<form method="get" class="row g-2 mb-3" data-no-loader>
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name, mobile or village"></div>
+  <div class="col-md-3"><select class="form-select" name="status">
+    <option value="">All verification statuses</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-4 d-flex gap-2"><button class="btn btn-brand" type="submit"><i class="bi bi-search"></i> Search</button><a class="btn btn-outline-secondary" href="{% url 'adminpanel:drivers' %}">Reset</a></div>
+</form>
+{% include "admin/_driver_table.html" %}
+{% endblock %}

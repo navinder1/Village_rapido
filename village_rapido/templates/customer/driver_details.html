@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ driver.full_name }}{% endblock %}
+{% block theme %}customer{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_customer.html" %}{% endblock %}
+{% block dash_content %}
+<a href="javascript:history.back()" class="small fw-bold"><i class="bi bi-arrow-left"></i> Back to results</a>
+<div class="row g-4 mt-1">
+  <div class="col-lg-5"><div class="card-soft p-3">
+    {% if driver.vehicle.vehicle_photo %}<img class="detail-photo mb-3" src="{{ driver.vehicle.vehicle_photo.url }}" alt="Vehicle of {{ driver.full_name }}">{% endif %}
+    <div class="d-flex gap-3 align-items-center">
+      {% if driver.profile_image %}<img class="driver-avatar" src="{{ driver.profile_image.url }}" alt="{{ driver.full_name }}">
+      {% else %}<div class="driver-avatar placeholder"><i class="bi bi-person-fill"></i></div>{% endif %}
+      <div>
+        <h4 class="mb-1">{{ driver.full_name }}</h4>
+        <span class="badge badge-online">Online</span>
+        {% if distance is not None %}<span class="badge distance-badge"><i class="bi bi-geo-alt-fill"></i> {{ distance|floatformat:2 }} km away</span>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-brand" href="tel:{{ driver.user.phone }}"><i class="bi bi-telephone-fill"></i> Call Driver</a>
+      <a class="btn btn-whatsapp" href="{{ driver.whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp Driver</a>
+    </div>
+  </div></div>
+  <div class="col-lg-7"><div class="card-soft p-4">
+    <h5 class="mb-3">Driver details</h5>
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Mobile</dt><dd class="col-sm-8">{{ driver.user.phone }}</dd>
+      <dt class="col-sm-4">WhatsApp</dt><dd class="col-sm-8">{{ driver.whatsapp_number }}</dd>
+      <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ driver.user.email }}</dd>
+      <dt class="col-sm-4">Village</dt><dd class="col-sm-8">{{ driver.village }}</dd>
+      <dt class="col-sm-4">Vehicle</dt><dd class="col-sm-8">{{ driver.vehicle.get_vehicle_type_display }} — {{ driver.vehicle.vehicle_company }} {{ driver.vehicle.vehicle_model }}</dd>
+      <dt class="col-sm-4">Registration</dt><dd class="col-sm-8">{{ driver.vehicle.registration_number }}</dd>
+      <dt class="col-sm-4">Verification</dt><dd class="col-sm-8"><span class="badge badge-status-approved"><i class="bi bi-patch-check-fill"></i> Licence &amp; vehicle verified</span></dd>
+      <dt class="col-sm-4">Availability</dt><dd class="col-sm-8">{{ driver.get_availability_status_display }}</dd>
+    </dl>
+  </div></div>
+</div>
+{% endblock %}

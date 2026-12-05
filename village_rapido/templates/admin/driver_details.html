@@ -1,0 +1,88 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ driver.full_name }}{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_admin.html" %}{% endblock %}
+{% block dash_content %}
+<a href="{% url 'adminpanel:drivers' %}" class="small fw-bold"><i class="bi bi-arrow-left"></i> All drivers</a>
+<div class="d-flex flex-wrap align-items-center gap-2 my-2">
+  <h1 class="page-title mb-0">{{ driver.full_name }}</h1>
+  {% include "includes/verification_badge.html" with status=driver.verification_status %}
+  <span class="badge {% if driver.is_online %}badge-online{% else %}badge-offline{% endif %}">{{ driver.get_availability_status_display }}</span>
+  {% if not driver.user.is_active %}<span class="badge badge-status-rejected">Blocked</span>{% endif %}
+  {% if not driver.is_enabled %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-xl-7">
+    <div class="card-soft p-4 mb-3">
+      <h5>Personal &amp; location</h5>
+      <div class="d-flex gap-3 mb-3">
+        {% if driver.profile_image %}<img class="driver-avatar" src="{{ driver.profile_image.url }}" alt="Driver photo">{% else %}<div class="driver-avatar placeholder"><i class="bi bi-person-fill"></i></div>{% endif %}
+        <dl class="row mb-0 flex-grow-1">
+          <dt class="col-sm-4">Username</dt><dd class="col-sm-8">{{ driver.user.username }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ driver.user.email }}</dd>
+          <dt class="col-sm-4">Mobile</dt><dd class="col-sm-8">{{ driver.user.phone }}</dd>
+          <dt class="col-sm-4">WhatsApp</dt><dd class="col-sm-8">{{ driver.whatsapp_number }}</dd>
+          <dt class="col-sm-4">Village</dt><dd class="col-sm-8">{{ driver.village }}</dd>
+          <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ driver.address|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Coordinates</dt><dd class="col-sm-8">{{ driver.latitude|default:"—" }}, {{ driver.longitude|default:"—" }}
+            <div class="small text-muted">{% if driver.location_updated_at %}Updated {{ driver.location_updated_at|date:"d M Y, H:i" }}{% else %}Never updated{% endif %}</div></dd>
+          <dt class="col-sm-4">Registered</dt><dd class="col-sm-8">{{ driver.created_at|date:"d M Y" }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card-soft p-4 mb-3">
+      <h5>Vehicle</h5>
+      <div class="row g-3">
+        <div class="col-md-5">{% if vehicle.vehicle_photo %}<img class="detail-photo" src="{{ vehicle.vehicle_photo.url }}" alt="Vehicle">{% endif %}</div>
+        <div class="col-md-7"><dl class="row mb-0">
+          <dt class="col-5">Type</dt><dd class="col-7">{{ vehicle.get_vehicle_type_display }}</dd>
+          <dt class="col-5">Company</dt><dd class="col-7">{{ vehicle.vehicle_company }}</dd>
+          <dt class="col-5">Model</dt><dd class="col-7">{{ vehicle.vehicle_model }}</dd>
+          <dt class="col-5">Reg. no.</dt><dd class="col-7">{{ vehicle.registration_number }}</dd></dl></div>
+      </div>
+    </div>
+    <div class="card-soft p-4">
+      <h5>Documents {% if doc %}{% include "includes/verification_badge.html" with status=doc.verification_status %}{% endif %}</h5>
+      {% if doc %}
+        <p class="mb-2">Driving licence no.: <strong>{{ doc.driving_licence_number }}</strong> <span class="small text-muted">· uploaded {{ doc.uploaded_at|date:"d M Y" }}, last change {{ doc.updated_at|date:"d M Y H:i" }}</span></p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if doc.driving_licence_image %}<a class="btn btn-outline-brand btn-sm" target="_blank" href="{% url 'drivers:document_file' doc.pk 'licence' %}"><i class="bi bi-card-heading"></i> View driving licence</a>{% endif %}
+          {% if doc.rc_document %}<a class="btn btn-outline-brand btn-sm" target="_blank" href="{% url 'drivers:document_file' doc.pk 'rc' %}"><i class="bi bi-file-earmark-text"></i> View vehicle RC</a>{% endif %}
+          {% if doc.insurance_document %}<a class="btn btn-outline-brand btn-sm" target="_blank" href="{% url 'drivers:document_file' doc.pk 'insurance' %}"><i class="bi bi-shield-check"></i> View insurance</a>{% else %}<span class="small text-muted align-self-center">No insurance uploaded</span>{% endif %}
+        </div>
+      {% else %}<p class="text-muted mb-0">No documents.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card-soft p-4 mb-3">
+      <h5>Verification decision</h5>
+      {% if driver.verification_status == 'REJECTED' %}<div class="alert alert-danger small"><strong>Rejected:</strong> {{ driver.rejection_reason }}</div>{% endif %}
+      <form method="post" action="{% url 'adminpanel:driver_action' driver.pk %}" data-no-loader>{% csrf_token %}
+        <label class="form-label" for="remarks">Remarks / rejection reason</label>
+        <textarea class="form-control mb-3" id="remarks" name="remarks" rows="3" placeholder="Required when rejecting"></textarea>
+        <div class="d-flex gap-2">
+          <button class="btn btn-brand flex-fill" name="action" value="approve" type="submit"><i class="bi bi-check-circle"></i> Approve</button>
+          <button class="btn btn-outline-danger flex-fill" name="action" value="reject" type="submit"><i class="bi bi-x-circle"></i> Reject</button>
+        </div>
+      </form>
+    </div>
+    <div class="card-soft p-4 mb-3">
+      <h5>Account control</h5>
+      <form method="post" action="{% url 'adminpanel:driver_action' driver.pk %}" class="d-grid gap-2" data-no-loader>{% csrf_token %}
+        {% if driver.is_enabled %}<button class="btn btn-outline-secondary" name="action" value="deactivate" type="submit">Deactivate driver (hide from customers)</button>
+        {% else %}<button class="btn btn-outline-success" name="action" value="activate" type="submit">Activate driver</button>{% endif %}
+        {% if driver.user.is_active %}<button class="btn btn-outline-danger" name="action" value="block" type="submit">Block driver login</button>
+        {% else %}<button class="btn btn-outline-success" name="action" value="unblock" type="submit">Unblock driver login</button>{% endif %}
+      </form>
+    </div>
+    <div class="card-soft p-4">
+      <h5>Verification history</h5>
+      <ul class="list-unstyled small mb-0">
+        {% for h in history %}<li class="mb-2">{% include "includes/verification_badge.html" with status=h.status %} {{ h.remarks|default:"—" }}
+          <div class="text-muted">{{ h.verified_at|date:"d M Y, H:i" }} · {% if h.admin %}by {{ h.admin.username }}{% else %}system / driver{% endif %}</div></li>
+        {% empty %}<li class="text-muted">No history yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

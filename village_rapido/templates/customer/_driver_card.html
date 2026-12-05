@@ -1,0 +1,30 @@
+<div class="col-12 col-xl-6">
+  <div class="card driver-card h-100"><div class="card-body">
+    <div class="d-flex gap-3">
+      {% if d.profile_image %}<img class="driver-avatar" src="{{ d.profile_image.url }}" alt="Photo of {{ d.full_name }}">
+      {% else %}<div class="driver-avatar placeholder"><i class="bi bi-person-fill"></i></div>{% endif %}
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <h5 class="mb-1">{{ d.full_name }}</h5>
+          <span class="badge distance-badge text-nowrap"><i class="bi bi-geo-alt-fill"></i> {{ d.distance_km|floatformat:2 }} km</span>
+        </div>
+        <div class="mb-2 d-flex flex-wrap gap-1">
+          <span class="badge badge-online"><i class="bi bi-circle-fill" style="font-size:.5rem"></i> Online</span>
+          <span class="badge badge-status-approved"><i class="bi bi-patch-check-fill"></i> Licence verified</span>
+        </div>
+        <ul class="list-unstyled small driver-meta mb-3">
+          <li><i class="bi bi-telephone"></i> {{ d.user.phone }}</li>
+          <li><i class="bi bi-whatsapp"></i> {{ d.whatsapp_number }}</li>
+          <li><i class="bi bi-envelope"></i> {{ d.user.email }}</li>
+          <li><i class="bi bi-bicycle"></i> {{ d.vehicle.get_vehicle_type_display }} · {{ d.vehicle.vehicle_company }} {{ d.vehicle.vehicle_model }}</li>
+          <li><i class="bi bi-card-text"></i> {{ d.vehicle.registration_number }}</li>
+        </ul>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-brand btn-sm" href="tel:{{ d.user.phone }}"><i class="bi bi-telephone-fill"></i> Call Driver</a>
+          <a class="btn btn-whatsapp btn-sm" href="{{ d.whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp Driver</a>
+          <a class="btn btn-outline-brand btn-sm" href="{% url 'customers:driver_details' d.pk %}?latitude={{ lat }}&longitude={{ lon }}">Details</a>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>

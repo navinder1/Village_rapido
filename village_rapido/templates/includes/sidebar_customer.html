@@ -1,0 +1,7 @@
+{% with u=request.resolver_match.url_name %}
+<div class="side-title"><i class="bi bi-person-heart"></i> Customer</div>
+<a class="side-link {% if u == 'dashboard' %}active{% endif %}" href="{% url 'customers:dashboard' %}"><i class="bi bi-house-door"></i> Dashboard</a>
+<a class="side-link {% if u == 'nearby_drivers' or u == 'driver_details' %}active{% endif %}" href="{% url 'customers:nearby_drivers' %}"><i class="bi bi-geo-alt"></i> Find drivers</a>
+<a class="side-link {% if u == 'profile' %}active{% endif %}" href="{% url 'customers:profile' %}"><i class="bi bi-person"></i> My profile</a>
+<form method="post" action="{% url 'accounts:logout' %}" data-no-loader>{% csrf_token %}<button class="side-link" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button></form>
+{% endwith %}

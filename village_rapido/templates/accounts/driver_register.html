@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% block title %}Driver registration{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="container"><div class="card-soft p-4 p-md-5 auth-card wide mx-auto">
+  <h3 class="mb-1">Register as a driver</h3>
+  <p class="text-muted">The admin verifies your documents before you appear to customers.</p>
+  {% include "includes/form_errors.html" %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="form-section">Personal information</div>
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.full_name cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.username cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.email cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.phone cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.whatsapp_number cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.profile_image cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.password1 cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.password2 cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.village cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.address cols="col-md-6" %}
+    </div>
+    <div class="form-section">Vehicle information</div>
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.vehicle_type cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.vehicle_company cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.vehicle_model cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.registration_number cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.vehicle_photo cols="col-md-6" %}
+    </div>
+    <div class="form-section">Documents</div>
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.driving_licence_number cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.driving_licence_image cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.rc_document cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.insurance_document cols="col-md-6" %}
+    </div>
+    <div class="form-section">Location</div>
+    <p class="small text-muted">Customers within 5 km of this point will find you when you are online. You can update it any time.</p>
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.latitude cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.longitude cols="col-md-6" %}
+    </div>
+    <button type="button" class="btn btn-outline-brand mb-1 js-gps" data-lat="#id_latitude" data-lon="#id_longitude" data-status="#gps-status"><i class="bi bi-crosshair"></i> Use my current location</button>
+    <div id="gps-status" class="small mt-2 text-muted"></div>
+    <button class="btn btn-brand btn-lg w-100 mt-4" type="submit">Submit registration</button>
+  </form>
+  <p class="mt-3 mb-0 text-center">Already registered? <a class="fw-bold" href="{% url 'accounts:driver_login' %}">Log in</a></p>
+</div></div></div>
+{% endblock %}

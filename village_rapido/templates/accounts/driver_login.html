@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Driver login{% endblock %}
+{% block content %}{% url 'accounts:driver_register' as register_url %}
+{% include "accounts/_login_form.html" with title="Driver login" subtitle="Manage your profile, documents and availability." register_url=register_url %}{% endblock %}

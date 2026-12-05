@@ -1,0 +1,22 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My profile{% endblock %}
+{% block theme %}customer{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_customer.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">My profile</h1>
+<div class="card-soft p-4" style="max-width:820px">
+  {% include "includes/form_errors.html" %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.full_name cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.email cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.phone cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.village cols="col-md-6" %}
+      {% include "includes/form_field.html" with field=form.address cols="col-md-12" %}
+      {% include "includes/form_field.html" with field=form.profile_image cols="col-md-12" %}
+    </div>
+    <button class="btn btn-brand" type="submit">Save changes</button>
+  </form>
+</div>
+{% endblock %}

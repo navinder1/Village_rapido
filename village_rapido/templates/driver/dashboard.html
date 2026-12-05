@@ -1,0 +1,62 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Driver dashboard{% endblock %}
+{% block theme %}driver{% endblock %}
+{% block sidebar %}{% include "includes/sidebar_driver.html" %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Hello, {{ driver.full_name }}</h1>
+
+{% if driver.verification_status == 'PENDING' %}
+  <div class="alert alert-warning"><i class="bi bi-hourglass-split"></i> <strong>Verification pending.</strong> The admin is reviewing your details. You cannot go online or appear to customers until you are approved.</div>
+{% elif driver.verification_status == 'REJECTED' %}
+  <div class="alert alert-danger"><i class="bi bi-x-octagon-fill"></i> <strong>Your registration was rejected.</strong>
+    <div class="mt-1"><strong>Reason:</strong> {{ driver.rejection_reason|default:"Not specified." }}</div>
+    <div class="small mt-1">Fix the problem in <a href="{% url 'drivers:documents' %}">Documents</a> or <a href="{% url 'drivers:vehicle_details' %}">Vehicle</a>; your account then returns to Pending.</div></div>
+{% else %}
+  <div class="alert alert-success"><i class="bi bi-patch-check-fill"></i> <strong>Approved.</strong> Your documents are verified.</div>
+{% endif %}
+{% if not driver.is_enabled %}<div class="alert alert-secondary">Your driver account is currently deactivated by the admin.</div>{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-soft p-4 h-100 text-center">
+    <div class="mb-2">{% if driver.is_online %}<span class="badge badge-online fs-6"><i class="bi bi-circle-fill" style="font-size:.6rem"></i> ONLINE</span>
+      {% else %}<span class="badge badge-offline fs-6">OFFLINE</span>{% endif %}</div>
+    <p class="text-muted small">{% if driver.is_online %}Customers within 5 km can see you and contact you.{% else %}You are hidden from customer search.{% endif %}</p>
+    <form method="post" action="{% url 'drivers:toggle_availability' %}">{% csrf_token %}
+      <button class="btn btn-lg w-100 {% if driver.is_online %}btn-outline-danger{% else %}btn-brand{% endif %}" type="submit"
+              {% if not driver.is_approved and not driver.is_online %}disabled{% endif %}>
+        <i class="bi bi-power"></i> {% if driver.is_online %}Go offline{% else %}Go online{% endif %}
+      </button>
+    </form>
+    {% if not driver.is_approved %}<div class="small text-muted mt-2">Available after admin approval.</div>{% endif %}
+  </div></div>
+  <div class="col-lg-7"><div class="card-soft p-4 h-100">
+    <h5>My location</h5>
+    <p class="mb-1"><i class="bi bi-geo-alt text-brand"></i> {{ driver.village }}</p>
+    <p class="small text-muted mb-2">Coordinates: {{ driver.latitude|default:"—" }}, {{ driver.longitude|default:"—" }}
+      {% if driver.location_updated_at %}· updated {{ driver.location_updated_at|timesince }} ago{% endif %}</p>
+    <form method="post" action="{% url 'drivers:update_location' %}" id="loc-form" data-no-loader>{% csrf_token %}
+      <input type="hidden" name="latitude" id="loc_lat"><input type="hidden" name="longitude" id="loc_lon">
+      <button type="button" class="btn btn-outline-brand js-gps" data-lat="#loc_lat" data-lon="#loc_lon" data-status="#gps-status" data-submit="#loc-form"><i class="bi bi-crosshair"></i> Update location from GPS</button>
+      <a class="btn btn-link" href="{% url 'drivers:edit_profile' %}">Enter manually</a>
+    </form>
+    <div id="gps-status" class="small mt-2 text-muted"></div>
+  </div></div>
+  <div class="col-md-6"><div class="card-soft p-4 h-100">
+    <h5>Vehicle</h5>
+    <p class="mb-1">{{ vehicle.get_vehicle_type_display }} · {{ vehicle.vehicle_company }} {{ vehicle.vehicle_model }}</p>
+    <p class="text-muted mb-2">{{ vehicle.registration_number }}</p>
+    <a href="{% url 'drivers:vehicle_details' %}" class="fw-bold">Update vehicle</a>
+  </div></div>
+  <div class="col-md-6"><div class="card-soft p-4 h-100">
+    <h5>Verification status</h5>
+    <p class="mb-1">Account: {% include "includes/verification_badge.html" with status=driver.verification_status %}</p>
+    {% if doc %}<p class="mb-2">Documents: {% include "includes/verification_badge.html" with status=doc.verification_status %}</p>{% endif %}
+    <a href="{% url 'drivers:documents' %}" class="fw-bold">Manage documents</a>
+  </div></div>
+  {% if history %}<div class="col-12"><div class="card-soft p-4">
+    <h5>Recent verification activity</h5>
+    <ul class="list-unstyled mb-0 small">
+      {% for h in history %}<li class="mb-1">{% include "includes/verification_badge.html" with status=h.status %} {{ h.remarks|default:"—" }} <span class="text-muted">· {{ h.verified_at|date:"d M Y, H:i" }}</span></li>{% endfor %}
+    </ul></div></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% with u=request.resolver_match.url_name %}
+<div class="side-title"><i class="bi bi-shield-check"></i> Admin panel</div>
+<a class="side-link {% if u == 'dashboard' %}active{% endif %}" href="{% url 'adminpanel:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a class="side-link {% if u == 'pending_drivers' %}active{% endif %}" href="{% url 'adminpanel:pending_drivers' %}"><i class="bi bi-hourglass-split"></i> Pending drivers</a>
+<a class="side-link {% if u == 'drivers' or u == 'driver_details' %}active{% endif %}" href="{% url 'adminpanel:drivers' %}"><i class="bi bi-people"></i> All drivers</a>
+<a class="side-link {% if u == 'customers' %}active{% endif %}" href="{% url 'adminpanel:customers' %}"><i class="bi bi-person-lines-fill"></i> Customers</a>
+<form method="post" action="{% url 'accounts:logout' %}" data-no-loader>{% csrf_token %}<button class="side-link" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button></form>
+{% endwith %}

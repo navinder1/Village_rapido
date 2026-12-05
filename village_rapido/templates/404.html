@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1 class="display-4 text-accent">404</h1>
+  <p class="lead">We could not find that page.</p>
+  <a class="btn btn-brand" href="{% url 'home' %}">Go to home</a>
+</div>
+{% endblock %}

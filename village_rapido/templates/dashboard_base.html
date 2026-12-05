@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body_class %}theme-{% block theme %}customer{% endblock %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-wrap">
+  <aside class="sidebar collapse d-lg-block" id="sidebar">{% block sidebar %}{% endblock %}</aside>
+  <main class="dash-main">
+    <button class="btn btn-sm btn-outline-secondary d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar" aria-controls="sidebar"><i class="bi bi-list"></i> Menu</button>
+    {% block dash_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

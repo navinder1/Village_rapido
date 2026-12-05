@@ -1,0 +1,15 @@
+<div class="auth-wrap"><div class="container"><div class="card-soft p-4 p-md-5 auth-card mx-auto">
+  <h3 class="mb-1">{{ title }}</h3>
+  <p class="text-muted">{{ subtitle }}</p>
+  {% include "includes/form_errors.html" %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="row">
+      {% include "includes/form_field.html" with field=form.username %}
+      {% include "includes/form_field.html" with field=form.password %}
+    </div>
+    <button class="btn btn-brand w-100 btn-lg" type="submit">Log in</button>
+  </form>
+  {% if register_url %}<p class="mt-3 mb-0 text-center">New here? <a class="fw-bold" href="{{ register_url }}">Create an account</a></p>{% endif %}
+</div></div></div>
