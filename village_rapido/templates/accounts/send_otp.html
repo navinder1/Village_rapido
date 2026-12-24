@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ role_label|title }} email verification{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="container"><div class="card-soft p-4 p-md-5 auth-card mx-auto">
+  {% if purpose == "register" and role != "ADMIN" %}
+    <h3 class="mb-1">Verify your email to register</h3>
+    <p class="text-muted">We’ll email you a one-time code before you build your {{ role_label }} profile.</p>
+  {% else %}
+    <h3 class="mb-1">{{ role_label|title }} login</h3>
+    <p class="text-muted">Enter your email and we’ll send you a one-time verification code.</p>
+  {% endif %}
+  {% include "includes/form_errors.html" %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}">
+    {% if purpose == "register" and role != "ADMIN" %}
+      {% include "includes/form_field.html" with field=form.role %}
+    {% endif %}
+    {% include "includes/form_field.html" with field=form.email %}
+    <button class="btn btn-brand btn-lg w-100" type="submit"
+            {% if cooldown %}disabled{% endif %}>
+      {% if cooldown %}Wait {{ cooldown }} seconds{% else %}Send verification code{% endif %}
+    </button>
+  </form>
+  {% if role != "ADMIN" %}
+    <p class="mt-3 mb-0 text-center">
+      {% if purpose == "register" %}
+        Already registered? <a class="fw-bold" href="{{ login_url }}">Log in with email</a>
+      {% else %}
+        New here? <a class="fw-bold" href="{{ register_url }}">Create a {{ role_label }} profile</a>
+      {% endif %}
+    </p>
+  {% endif %}
+</div></div></div>
+{% endblock %}

@@ -13,7 +13,7 @@ from .models import CustomerProfile
 def _profile(request):
     profile, _ = CustomerProfile.objects.get_or_create(
         user=request.user,
-        defaults={"full_name": request.user.get_full_name() or request.user.username, "village": "", "address": ""},
+        defaults={"full_name": request.user.get_full_name(), "village": "", "address": ""},
     )
     return profile
 
@@ -61,12 +61,24 @@ def driver_details(request, pk):
 @customer_required
 def profile(request):
     prof = _profile(request)
+    profile_complete = bool(
+        request.user.phone
+        and prof.full_name.strip()
+        and prof.village.strip()
+        and prof.address.strip()
+    )
     if request.method == "POST":
         form = CustomerProfileForm(request.POST, request.FILES, profile=prof)
         if form.is_valid():
             form.save()
-            messages.success(request, "Profile updated.")
+            messages.success(request, "Profile saved.")
+            if not profile_complete:
+                return redirect("home")
             return redirect("customers:profile")
     else:
         form = CustomerProfileForm(profile=prof)
-    return render(request, "customer/profile.html", {"form": form, "profile": prof})
+    return render(request, "customer/profile.html", {
+        "form": form,
+        "profile": prof,
+        "profile_complete": profile_complete,
+    })

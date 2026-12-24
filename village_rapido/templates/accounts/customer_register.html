@@ -2,7 +2,7 @@
 {% block content %}
 <div class="auth-wrap"><div class="container"><div class="card-soft p-4 p-md-5 auth-card wide mx-auto">
   <h3 class="mb-1">Create your customer account</h3>
-  <p class="text-muted">Takes a minute. You can then search drivers within 5 km.</p>
+  <p class="text-muted">Email verified. Complete your profile to search for drivers within 5 km.</p>
   {% include "includes/form_errors.html" %}
   <form method="post" novalidate>
     {% csrf_token %}
@@ -11,8 +11,6 @@
       {% include "includes/form_field.html" with field=form.username cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.email cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.phone cols="col-md-6" %}
-      {% include "includes/form_field.html" with field=form.password1 cols="col-md-6" %}
-      {% include "includes/form_field.html" with field=form.password2 cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.village cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.address cols="col-md-6" %}
     </div>

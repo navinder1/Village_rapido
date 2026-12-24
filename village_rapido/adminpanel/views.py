@@ -42,7 +42,9 @@ def _filter_drivers(request, qs):
 def dashboard(request):
     d = DriverProfile.objects
     stats = {
-        "total_customers": User.objects.filter(role=User.Role.CUSTOMER).count(),
+        "total_customers": User.objects.filter(
+            Q(role=User.Role.CUSTOMER) | Q(customer_portal_enabled=True)
+        ).count(),
         "total_drivers": d.count(),
         "approved": d.filter(verification_status=V.APPROVED).count(),
         "pending": d.filter(verification_status=V.PENDING).count(),
@@ -132,7 +134,9 @@ def driver_action(request, pk):
 
 @admin_required
 def customers(request):
-    qs = User.objects.filter(role=User.Role.CUSTOMER).select_related("customer_profile")
+    qs = User.objects.filter(
+        Q(role=User.Role.CUSTOMER) | Q(customer_portal_enabled=True)
+    ).select_related("customer_profile")
     q = request.GET.get("q", "").strip()
     state = request.GET.get("state", "")
     if q:
@@ -147,7 +151,10 @@ def customers(request):
 @admin_required
 @require_POST
 def customer_toggle_block(request, pk):
-    customer = get_object_or_404(User, pk=pk, role=User.Role.CUSTOMER)
+    customer = get_object_or_404(
+        User.objects.filter(Q(role=User.Role.CUSTOMER) | Q(customer_portal_enabled=True)),
+        pk=pk,
+    )
     customer.is_active = not customer.is_active
     customer.save(update_fields=["is_active", "updated_at"])
     messages.success(request, f"Customer {customer.username} {'unblocked' if customer.is_active else 'blocked'}.")

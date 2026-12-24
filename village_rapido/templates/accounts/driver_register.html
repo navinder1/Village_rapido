@@ -1,21 +1,18 @@
-{% extends "base.html" %}{% block title %}Driver registration{% endblock %}
+{% extends "base.html" %}{% block title %}{% if profile_recovery %}Add Driver Profile{% else %}Driver registration{% endif %}{% endblock %}
 {% block content %}
 <div class="auth-wrap"><div class="container"><div class="card-soft p-4 p-md-5 auth-card wide mx-auto">
-  <h3 class="mb-1">Register as a driver</h3>
-  <p class="text-muted">The admin verifies your documents before you appear to customers.</p>
+  <h3 class="mb-1">{% if profile_recovery %}Add Driver Profile{% else %}Register as a driver{% endif %}</h3>
+  <p class="text-muted">Email verified. Complete your profile; the admin will verify your documents before you appear to customers.</p>
   {% include "includes/form_errors.html" %}
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     <div class="form-section">Personal information</div>
     <div class="row">
       {% include "includes/form_field.html" with field=form.full_name cols="col-md-6" %}
-      {% include "includes/form_field.html" with field=form.username cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.email cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.phone cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.whatsapp_number cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.profile_image cols="col-md-6" %}
-      {% include "includes/form_field.html" with field=form.password1 cols="col-md-6" %}
-      {% include "includes/form_field.html" with field=form.password2 cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.village cols="col-md-6" %}
       {% include "includes/form_field.html" with field=form.address cols="col-md-6" %}
     </div>

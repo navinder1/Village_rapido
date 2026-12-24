@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from accounts.forms import BootstrapFormMixin, UserFieldsMixin
+from accounts.forms import BootstrapFormMixin
 from accounts.validators import (
     latitude_validators, longitude_validators, phone_validator, validate_image_file,
 )
@@ -11,18 +11,6 @@ from accounts.validators import (
 from .models import CustomerProfile
 
 User = get_user_model()
-
-
-class CustomerRegisterForm(UserFieldsMixin):
-    @transaction.atomic
-    def save(self):
-        d = self.cleaned_data
-        user = User.objects.create_user(
-            username=d["username"], email=d["email"], password=d["password1"],
-            phone=d["phone"], role=User.Role.CUSTOMER, first_name=d["full_name"][:150],
-        )
-        CustomerProfile.objects.create(user=user, full_name=d["full_name"], village=d["village"], address=d["address"])
-        return user
 
 
 class CustomerProfileForm(BootstrapFormMixin, forms.Form):
@@ -44,6 +32,7 @@ class CustomerProfileForm(BootstrapFormMixin, forms.Form):
             "village": profile.village, "address": profile.address,
         })
         super().__init__(*args, **kwargs)
+        self.fields["email"].disabled = True
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

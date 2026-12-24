@@ -53,38 +53,85 @@ class DriverRegisterForm(UserFieldsMixin):
     longitude = forms.FloatField(validators=longitude_validators, widget=forms.NumberInput(attrs={"step": "any"}))
 
     def clean_registration_number(self):
-        return _vehicle_number(self.cleaned_data["registration_number"])
+        driver = getattr(self.existing_user, "driver_profile", None) if self.existing_user else None
+        vehicle = getattr(driver, "vehicle", None) if driver else None
+        return _vehicle_number(
+            self.cleaned_data["registration_number"],
+            exclude_pk=vehicle.pk if vehicle else None,
+        )
 
     def clean_driving_licence_number(self):
         number = self.cleaned_data["driving_licence_number"].strip().upper()
-        if DriverDocument.objects.filter(driving_licence_number__iexact=number).exists():
+        existing_documents = DriverDocument.objects.filter(driving_licence_number__iexact=number)
+        if self.existing_user:
+            existing_documents = existing_documents.exclude(driver__user_id=self.existing_user.pk)
+        if existing_documents.exists():
             raise ValidationError("This driving licence number is already registered.")
         return number
 
     @transaction.atomic
     def save(self):
         d = self.cleaned_data
-        user = User.objects.create_user(
-            username=d["username"], email=d["email"], password=d["password1"],
-            phone=d["phone"], role=User.Role.DRIVER, first_name=d["full_name"][:150],
-        )
-        driver = DriverProfile.objects.create(
-            user=user, full_name=d["full_name"], whatsapp_number=d["whatsapp_number"], village=d["village"],
-            address=d["address"], profile_image=d["profile_image"], latitude=d["latitude"],
-            longitude=d["longitude"], location_updated_at=timezone.now(),
-            availability_status=DriverProfile.Availability.OFFLINE,
-            verification_status=DriverProfile.Verification.PENDING,
-        )
-        Vehicle.objects.create(
-            driver=driver, vehicle_type=d["vehicle_type"], vehicle_company=d["vehicle_company"],
-            vehicle_model=d["vehicle_model"], registration_number=d["registration_number"],
-            vehicle_photo=d["vehicle_photo"],
-        )
-        DriverDocument.objects.create(
-            driver=driver, driving_licence_number=d["driving_licence_number"],
-            driving_licence_image=d["driving_licence_image"], rc_document=d["rc_document"],
-            insurance_document=d.get("insurance_document") or "",
-        )
+        user = self.existing_user
+        if not user or not user.has_role(User.Role.DRIVER) or user.is_staff:
+            raise ValueError("Driver profile completion requires an authenticated driver account.")
+        user.email = d["email"]
+        user.phone = d["phone"]
+        user.first_name = d["full_name"][:150]
+        user.save(update_fields=["email", "phone", "first_name", "updated_at"])
+
+        driver = getattr(user, "driver_profile", None)
+        if driver:
+            driver.full_name = d["full_name"]
+            driver.whatsapp_number = d["whatsapp_number"]
+            driver.village = d["village"]
+            driver.address = d["address"]
+            driver.profile_image = d["profile_image"]
+            driver.latitude = d["latitude"]
+            driver.longitude = d["longitude"]
+            driver.location_updated_at = timezone.now()
+            driver.availability_status = DriverProfile.Availability.OFFLINE
+            driver.verification_status = DriverProfile.Verification.PENDING
+            driver.rejection_reason = ""
+            driver.save()
+        else:
+            driver = DriverProfile.objects.create(
+                user=user, full_name=d["full_name"], whatsapp_number=d["whatsapp_number"], village=d["village"],
+                address=d["address"], profile_image=d["profile_image"], latitude=d["latitude"],
+                longitude=d["longitude"], location_updated_at=timezone.now(),
+                availability_status=DriverProfile.Availability.OFFLINE,
+                verification_status=DriverProfile.Verification.PENDING,
+            )
+
+        vehicle = getattr(driver, "vehicle", None)
+        if vehicle:
+            vehicle.vehicle_type = d["vehicle_type"]
+            vehicle.vehicle_company = d["vehicle_company"]
+            vehicle.vehicle_model = d["vehicle_model"]
+            vehicle.registration_number = d["registration_number"]
+            vehicle.vehicle_photo = d["vehicle_photo"]
+            vehicle.save()
+        else:
+            Vehicle.objects.create(
+                driver=driver, vehicle_type=d["vehicle_type"], vehicle_company=d["vehicle_company"],
+                vehicle_model=d["vehicle_model"], registration_number=d["registration_number"],
+                vehicle_photo=d["vehicle_photo"],
+            )
+
+        document = driver.current_document
+        if document:
+            document.driving_licence_number = d["driving_licence_number"]
+            document.driving_licence_image = d["driving_licence_image"]
+            document.rc_document = d["rc_document"]
+            document.insurance_document = d.get("insurance_document") or ""
+            document.verification_status = DriverProfile.Verification.PENDING
+            document.save()
+        else:
+            DriverDocument.objects.create(
+                driver=driver, driving_licence_number=d["driving_licence_number"],
+                driving_licence_image=d["driving_licence_image"], rc_document=d["rc_document"],
+                insurance_document=d.get("insurance_document") or "",
+            )
         DriverVerification.objects.create(driver=driver, admin=None, status=DriverProfile.Verification.PENDING,
                                           remarks="Registration submitted.")
         return user
@@ -112,6 +159,7 @@ class DriverPersonalForm(BootstrapFormMixin, forms.Form):
             "latitude": driver.latitude, "longitude": driver.longitude,
         })
         super().__init__(*args, **kwargs)
+        self.fields["email"].disabled = True
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

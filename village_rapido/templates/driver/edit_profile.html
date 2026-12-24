@@ -5,7 +5,7 @@
 {% block dash_content %}
 <h1 class="page-title">Edit profile</h1>
 <div class="card-soft p-4" style="max-width:860px">
-  <p class="small text-muted">Changing contact details or location does not need re-verification. Vehicle and document changes do.</p>
+  <p class="small text-muted">Email is verified and cannot be changed here. Contact details or location changes do not need re-verification; vehicle and document changes do.</p>
   {% include "includes/form_errors.html" %}
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
@@ -22,7 +22,7 @@
     </div>
     <button type="button" class="btn btn-outline-brand mb-2 js-gps" data-lat="#id_latitude" data-lon="#id_longitude" data-status="#gps-status"><i class="bi bi-crosshair"></i> Use my current location</button>
     <div id="gps-status" class="small mb-3 text-muted"></div>
-    <button class="btn btn-brand" type="submit">Save changes</button>
+    <button class="btn btn-brand" type="submit">Update Profile</button>
     <a class="btn btn-link" href="{% url 'drivers:profile' %}">Cancel</a>
   </form>
 </div>

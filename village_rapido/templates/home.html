@@ -9,7 +9,14 @@
         <p class="lead text-muted mt-3">Village Rapido lists approved, online drivers near you. Call or message them on WhatsApp directly.</p>
         <div class="d-flex flex-wrap gap-2 mt-4">
           {% if user.is_authenticated %}
-            <a class="btn btn-brand btn-lg" href="{{ dashboard_url }}">Open my dashboard</a>
+            {% if profile_action_url %}
+              <a class="btn btn-brand btn-lg" href="{{ profile_action_url }}">{{ profile_action_label }}</a>
+              {% if profile_complete %}
+                <a class="btn btn-outline-brand btn-lg" href="{{ dashboard_url }}">Open my dashboard</a>
+              {% endif %}
+            {% else %}
+              <a class="btn btn-brand btn-lg" href="{{ dashboard_url }}">Open my dashboard</a>
+            {% endif %}
           {% else %}
             <a class="btn btn-brand btn-lg" href="{% url 'accounts:customer_register' %}">Find a driver</a>
             <a class="btn btn-outline-brand btn-lg" href="{% url 'accounts:driver_register' %}">Register as a driver</a>

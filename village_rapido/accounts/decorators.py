@@ -8,11 +8,12 @@ from django.urls import reverse
 from .models import User
 
 
-def dashboard_url_for(user):
+def dashboard_url_for(user, active_role=None):
     """URL name of the dashboard that belongs to the user's role."""
     if user.is_superuser or user.is_staff or user.role == User.Role.ADMIN:
         return "adminpanel:dashboard"
-    if user.role == User.Role.DRIVER:
+    role = active_role if user.has_role(active_role) else user.role
+    if role == User.Role.DRIVER:
         return "drivers:dashboard"
     return "customers:dashboard"
 
@@ -33,10 +34,10 @@ def _role_required(check, login_url_name):
 
 
 customer_required = _role_required(
-    lambda u: u.role == User.Role.CUSTOMER and not u.is_staff, "accounts:customer_login"
+    lambda u: u.has_role(User.Role.CUSTOMER) and not u.is_staff, "accounts:customer_login"
 )
 driver_required = _role_required(
-    lambda u: u.role == User.Role.DRIVER and not u.is_staff, "accounts:driver_login"
+    lambda u: u.has_role(User.Role.DRIVER) and not u.is_staff, "accounts:driver_login"
 )
 # Only Django superusers or authorised staff may use the admin panel.
 admin_required = _role_required(lambda u: u.is_superuser or u.is_staff, "accounts:admin_login")
